@@ -1,0 +1,96 @@
+// Run: npm install --no-save playwright && npx playwright install chromium
+// Then: node tests/browser.cjs. Set CHROMIUM_PATH to use system Chromium.
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const {once}=require('node:events');
+const {chromium}=require('playwright');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const port=8911;
+const base='http://127.0.0.1:'+port;
+const py=process.env.CONSENTBRIDGE_PYTHON||path.join(root,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
+const server=spawn(py,['app.py','--port',String(port)],{cwd:root});
+async function text(p,locator,value){await p.waitForFunction(({locator,value})=>document.querySelector(locator)?.innerText.includes(value),{locator,value})}
+(async()=>{
+ let browser;
+ try{
+  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Server exited before start')}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Server did not start')),7000))]);
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+  const ctx=await browser.newContext({viewport:{width:1280,height:960},acceptDownloads:true,permissions:['microphone']});
+  const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.addInitScript(()=>{
+   window.spoken=[];
+   window.speechSynthesis.getVoices=()=>['en-IN','te-IN','hi-IN'].map(lang=>({lang}));
+   window.speechSynthesis.speak=u=>window.spoken.push({text:u.text,lang:u.lang});
+   window.SpeechRecognition=class{start(){setTimeout(()=>{this.onresult?.({results:[[{transcript:'What is the late penalty?'}]]});this.onend?.()},30)}abort(){}stop(){}};
+  });
+  await p.goto(base);
+  await p.locator('#demo').click();
+  await text(p,'#stateBadge','FICTIONAL SAMPLE');
+  await p.locator('#micQuestion').click();
+  await text(p,'#askStatus','Flow inserts');
+  assert.equal(await p.locator('#question').evaluate(n=>document.activeElement===n),true);
+  await p.locator('#provider').selectOption('browser');
+  await p.locator('#micQuestion').click();
+  await p.waitForFunction(()=>document.querySelector('#question').value==='What is the late penalty?');
+  await p.locator('#send').click();
+  await text(p,'#chatlog','Each missed installment adds a ₹500 charge.');
+  await text(p,'#chatlog','Clause 5');
+  await p.waitForFunction(()=>window.spoken.some(u=>u.text.includes('₹500')));
+  await p.locator('#locale').selectOption('te-IN');
+  await p.locator('[data-kind="scenario"]').click();
+  await text(p,'#chatlog','30,309');
+  await p.waitForFunction(()=>window.spoken.some(u=>u.lang==='te-IN'&&u.text.includes('30,309')));
+  await p.locator('#locale').selectOption('en-IN');
+  await p.locator('#tab-check').click();
+  await p.locator('#startCheck').click();
+  await text(p,'#promptText','miss 1 monthly');
+  await p.locator('#answer').fill('Nothing');await p.locator('#grade').click();
+  await text(p,'#feedback','Needs clarification');
+  await text(p,'#promptText','miss 2 monthly');
+  await p.locator('#answer').fill('One thousand rupees.');await p.locator('#grade').click();
+  await text(p,'#feedback','Fee answer matched');
+  await p.locator('#tab-report').click();await text(p,'#report','Fee answer matched');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.locator('#download').click()]);
+  assert.equal(dl.suggestedFilename(),'consentbridge-report.txt');
+  await p.locator('#clear').click();
+  await text(p,'#stateBadge','NO DOCUMENT');
+  await p.locator('#file').setInputFiles(path.join(root,'examples','sample-loan.pdf'));
+  await text(p,'#docname','sample-loan.pdf');
+  await p.locator('#question').fill('late charge for missed payments');
+  await p.locator('#send').click();await text(p,'#chatlog','Clause 5 · page 2');
+  await p.locator('#tab-check').click();
+  await p.locator('#startCheck').click();await text(p,'#promptTag','SELF-REVIEW');
+  await p.locator('#answer').fill('My review');await p.locator('#grade').click();
+  await text(p,'#feedback','The app has not graded');
+  await p.setViewportSize({width:390,height:840});
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepEqual(errors,[]);
+  if(process.env.SCREENSHOT_PATH)await p.screenshot({path:process.env.SCREENSHOT_PATH,fullPage:true});
+  console.log('Browser: Q&A, synthetic Web Speech callback/playback, locale, adaptive teach-back, export, PDF page citation, self-review and mobile layout passed.');
+  const live=await ctx.newPage();const liveErrors=[];live.on('pageerror',e=>liveErrors.push(e.message));
+  await live.route('**/api/config',r=>r.fulfill({json:{azure:true,ocr:true}}));
+  let received=false;
+  await live.route('**/api/stt',r=>{
+    const wav=r.request().postDataBuffer();
+    assert.equal(wav.toString('ascii',0,4),'RIFF');
+    assert.equal(wav.readUInt32LE(24),16000);assert.equal(wav.readUInt16LE(22),1);
+    const audio=wav.subarray(44);
+    assert.ok(audio.length>8000&&audio.some(x=>x!==0));
+    assert.equal(r.request().headers()['x-language'],'te-IN');
+    received=true;
+    return r.fulfill({json:{text:'ఆలస్య రుసుము ఎంత?'}});
+  });
+  await live.goto(base);
+  await live.locator('#demo').click();
+  await live.locator('#provider').selectOption('azure');
+  await live.locator('#locale').selectOption('te-IN');
+  await live.locator('#micQuestion').click();await text(live,'#askStatus','click the microphone again');
+  await live.waitForTimeout(750);
+  await live.locator('#micQuestion').click();
+  await live.waitForFunction(()=>document.querySelector('#question').value==='ఆలస్య రుసుము ఎంత?');
+  assert.equal(received,true);
+  assert.deepEqual(liveErrors,[]);
+  console.log('Browser: Chromium synthetic microphone → AudioWorklet → non-silent 16 kHz WAV → mocked Telugu transcript passed.');
+ }finally{await browser?.close();server.kill()}
+})().catch(e=>{console.error(e);process.exitCode=1});

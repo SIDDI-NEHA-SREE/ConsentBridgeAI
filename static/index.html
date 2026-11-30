@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ConsentBridge AI · Understand before you sign</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="mast"><div class="frame top">
+  <a class="brand" href="/" aria-label="ConsentBridge AI home"><span class="mark" aria-hidden="true">◉</span><span>ConsentBridge <em>AI</em></span></a>
+  <div class="top-tools"><label for="locale">Speech language</label><select id="locale"><option value="en-IN">English (India)</option><option value="te-IN">తెలుగు · Telugu</option><option value="hi-IN">हिन्दी · Hindi</option></select></div>
+</div></header>
+<main class="frame">
+  <section class="intro"><div><p class="eyebrow"><span class="eyedot"></span> VOICE-FIRST DOCUMENT GUIDE</p><h1>Understand before<br>you <i>sign.</i></h1><p>Ask what a document means, hear an explanation, then check your understanding in your own words.</p></div>
+  <div class="art" aria-hidden="true"><svg viewBox="0 0 360 212" fill="none"><defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#8fad9e" opacity=".4"/></pattern></defs><rect x="0" y="0" width="360" height="212" fill="url(#dots)"/><path d="M29 148h41a58 58 0 1 1 103 35h65" stroke="#919d8a" stroke-dasharray="6 7"/><circle cx="207" cy="106" r="69" fill="#e0e9d7" stroke="#9dab95"/><circle cx="207" cy="106" r="53" stroke="#a4b19a"/><circle cx="207" cy="106" r="37" fill="#214c3b"/><path d="M189 105v5m9-12v19m9-27v35m9-27v19m9-12v5" stroke="#e8f2da" stroke-width="3" stroke-linecap="round"/><path d="M262 48h43m-21-21v43M91 91h23M102.5 79.5v23" stroke="#688773" stroke-width="1.5"/><circle cx="134" cy="164" r="4" fill="#d68556"/><path d="M274 164h44v-42" stroke="#919d8a" stroke-dasharray="5 6"/></svg><span>01 / LISTEN &nbsp; 02 / UNDERSTAND</span></div>
+  </section>
+  <div class="workspace">
+    <aside aria-label="Document and settings">
+      <section class="panel doc-panel"><p class="eyebrow">01 &nbsp; SOURCE</p><h2>Choose a document</h2>
+      <label class="upload" for="file"><span aria-hidden="true">↑</span><b>Upload a document</b><small>PDF, TXT, PNG or JPG · up to 8 MB</small></label><input type="file" id="file" accept=".pdf,.txt,.png,.jpg,.jpeg,application/pdf,text/plain,image/png,image/jpeg" class="visually-hidden">
+      <label class="check"><input type="checkbox" id="ocr"> Enable local OCR for scans</label>
+      <button id="demo" class="secondary stretch">Load fictional loan sample</button>
+      <div class="doc-current" id="docbox" hidden><span id="doctag">SOURCE LOADED</span><strong id="docname"></strong><small id="docmeta"></small><button id="clear" class="link">Clear document and session</button></div>
+      <p class="notice" id="uploadStatus" role="status"></p></section>
+      <section class="panel voice-panel"><p class="eyebrow">AUDIO SETTINGS</p><div class="field"><label for="provider">Dictation</label><select id="provider"><option value="wispr" selected>Wispr Flow</option><option value="browser">Browser microphone</option></select></div>
+      <div class="field playback-setting"><label for="playbackProvider">Read aloud with</label><select id="playbackProvider"><option value="browser">Browser voice</option></select></div>
+      <label class="check"><input type="checkbox" id="autoplay" checked> Read new answers aloud</label>
+      <button class="link" id="stopSpeech">Stop in-app audio</button>
+      <p id="voiceNote" class="fine">Use your signed-in Wispr Flow app to dictate into the question and teach-back fields. ConsentBridge receives the text, not your audio.</p><a id="flowHelp" class="link" href="https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation" target="_blank" rel="noopener noreferrer">Wispr Flow shortcut help ↗</a></section>
+    </aside>
+    <section class="panel main-panel" aria-label="Document workspace">
+    <div class="workspace-top"><div><p class="eyebrow">02 &nbsp; WORKSPACE</p><h2>Document conversation</h2></div><span id="stateBadge" class="badge">NO DOCUMENT</span></div>
+    <div class="tabs" role="tablist" aria-label="Workspace views">
+      <button role="tab" aria-selected="true" id="tab-ask" aria-controls="view-ask">Ask &amp; listen</button><button role="tab" aria-selected="false" tabindex="-1" id="tab-check" aria-controls="view-check">Teach-back</button><button role="tab" aria-selected="false" tabindex="-1" id="tab-report" aria-controls="view-report">Report</button></div>
+    <div class="view" id="view-ask" role="tabpanel" aria-labelledby="tab-ask">
+      <div class="chatlog" id="chatlog" role="log" aria-live="polite"></div>
+      <div id="chips" class="chips"><button type="button" data-kind="summary">Key terms</button><button type="button" data-kind="late">Late fee</button><button type="button" data-kind="scenario">What if I miss 3 payments?</button></div>
+      <form class="compose" id="askform"><label class="visually-hidden" for="question">Question</label><button type="button" class="mic" id="micQuestion" aria-label="Dictate question" aria-pressed="false" title="Dictate question"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg><span class="flow-label" aria-hidden="true">Flow</span></button><input id="question" aria-describedby="askStatus" placeholder="Ask a question about this document…" maxlength="1200" autocomplete="off" required><button class="primary" id="send" type="submit">Ask <span aria-hidden="true">↗</span></button></form>
+      <p id="askStatus" role="status" class="notice"></p>
+    </div>
+    <div class="view" id="view-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <h3>Try it in your own words</h3><p class="body-copy" id="checkHint">With the fictional sample, the app checks the amount stated for a specific fee. With your own documents, compare your answer with the original passage.</p>
+      <div id="promptbox" class="promptbox" hidden><p class="eyebrow" id="promptTag"></p><p id="promptText"></p><button class="link" id="readPrompt">Read question aloud</button></div>
+      <div class="check-actions"><label id="passagePicker" hidden>Choose a passage <select id="passage"></select></label><button class="primary" id="startCheck">Start teach-back</button></div>
+      <form class="compose" id="checkform" hidden><label class="visually-hidden" for="answer">Teach-back response</label><button type="button" class="mic" id="micAnswer" aria-label="Dictate teach-back response" aria-pressed="false" title="Dictate teach-back response"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-3 0h6"/></svg><span class="flow-label" aria-hidden="true">Flow</span></button><input id="answer" aria-describedby="checkStatus" placeholder="Say or type your answer…" maxlength="1200" required autocomplete="off"><button class="primary" id="grade" type="submit">Check</button></form>
+      <button class="link" id="skip" hidden>Skip and mark for follow-up</button><p class="notice" id="checkStatus" role="status"></p><div id="feedback" aria-live="polite"></div>
+    </div>
+    <div class="view" id="view-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <div class="workspace-top"><div><h3>Understanding report</h3><p class="body-copy">Based only on this session. Not proof of consent or readiness to sign.</p></div><button id="download" class="secondary">Download .txt</button></div>
+      <div id="report"></div>
+    </div>
+    </section>
+  </div>
+  <footer><span>ConsentBridge AI · Local prototype</span><span>No legal, financial, or medical advice. Verify the original document.</span></footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body></html>

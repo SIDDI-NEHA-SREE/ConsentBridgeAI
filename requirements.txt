@@ -1,0 +1,2 @@
+# Optional PDF parser when Poppler (pdftotext) is not installed.
+pypdf>=6,<7

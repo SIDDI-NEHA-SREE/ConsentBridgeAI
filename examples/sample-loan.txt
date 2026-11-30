@@ -1,0 +1,10 @@
+FICTIONAL PERSONAL LOAN AGREEMENT
+For demonstration only. Not a real offer.
+
+Clause 1. Loan amount: The lender advances INR 200,000 to the borrower.
+Clause 2. Interest and duration: The annual interest rate is 14%; repayment period is 24 months.
+Clause 3. Processing fee: A one-time processing fee of INR 4,000 applies.
+Clause 4. Monthly installment: The monthly installment (EMI) is INR 9,603, due on the 5th of each month.
+Clause 5. Missed payments: A late charge of INR 500 applies for each missed monthly installment.
+Clause 6. Credit history: Missed installments may be reported and may affect the borrower’s credit history.
+Clause 7. Early closure: A charge of 2% of the outstanding principal applies to early closure.
